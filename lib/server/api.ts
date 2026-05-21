@@ -94,6 +94,23 @@ const getOriginFromHeaders = (request: Request) => {
 	return refererHeader ? normalizeOrigin(refererHeader) : null;
 };
 
+const isDevelopmentLoopbackOrigin = (origin: string) => {
+	if (process.env.NODE_ENV === "production") {
+		return false;
+	}
+
+	try {
+		const hostname = new URL(origin).hostname.replace(/^\[|\]$/g, "");
+		return (
+			hostname === "localhost" ||
+			hostname === "::1" ||
+			hostname.startsWith("127.")
+		);
+	} catch {
+		return false;
+	}
+};
+
 const getAllowedOriginsFromEnvironment = () => {
 	const configuredOrigins = process.env.ALLOWED_ORIGINS?.trim();
 	if (!configuredOrigins) {
@@ -247,6 +264,13 @@ export const ensureAllowedOrigin = (request: Request): AllowedOriginResult => {
 			allowed: false,
 			message: "Missing Origin or Referer header.",
 			origin: null,
+		};
+	}
+
+	if (isDevelopmentLoopbackOrigin(requestOrigin)) {
+		return {
+			allowed: true,
+			origin: requestOrigin,
 		};
 	}
 

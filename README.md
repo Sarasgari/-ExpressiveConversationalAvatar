@@ -92,6 +92,9 @@ Optional:
 | `ELEVENLABS_API_KEY` | Enables ElevenLabs speech |
 | `ELEVENLABS_VOICE_ID` | ElevenLabs voice used by the avatar |
 | `ELEVENLABS_MODEL_ID` | ElevenLabs model, defaults to `eleven_flash_v2_5` |
+| `ELEVENLABS_STABILITY` | Lower values make ElevenLabs delivery more animated |
+| `ELEVENLABS_SIMILARITY_BOOST` | Keeps ElevenLabs close to the chosen voice |
+| `ELEVENLABS_STYLE` | Higher values make ElevenLabs delivery more expressive |
 | `RESEND_API_KEY` | Sends password reset codes by email |
 | `EMAIL_FROM` | Verified sender address for reset emails |
 | `UPSTASH_REDIS_REST_URL` | Optional persistent Redis backend |
@@ -136,6 +139,7 @@ npx vercel --prod
 
 - Without Upstash Redis, some server-side data can fall back to temporary server memory in production.
 - ElevenLabs currently falls back to OpenAI TTS if ElevenLabs returns an error, such as missing credits or quota.
+- Avatar body motions use the VRMA MotionPack. Animation credits to pixiv Inc.'s VRoid Project.
 - Password reset codes can be displayed during development, but production should use Resend with a verified sender.
 - API keys should never be committed to the repository.
 

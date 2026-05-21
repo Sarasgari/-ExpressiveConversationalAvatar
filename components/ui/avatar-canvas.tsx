@@ -1,6 +1,11 @@
 "use client";
 
 import { type VRM, VRMLoaderPlugin } from "@pixiv/three-vrm";
+import {
+	createVRMAnimationHumanoidTracks,
+	type VRMAnimation,
+	VRMAnimationLoaderPlugin,
+} from "@pixiv/three-vrm-animation";
 import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
@@ -16,6 +21,17 @@ import { cn } from "@/lib/utils";
 
 const AVATAR_MODEL_SCALE = 0.62;
 const BASE_POSITION_Y = -0.66;
+const BODY_MOTION_FADE_SECONDS = 0.35;
+const BODY_STATE_MOTION_PATHS: Record<BodyState, string> = {
+	idleDance: "/motions/vrma-motion-pack/vrma/VRMA_01.vrma",
+	thinking: "/motions/vrma-motion-pack/vrma/VRMA_06.vrma",
+	sadPose: "/motions/vrma-motion-pack/vrma/VRMA_07.vrma",
+	listening: "/motions/vrma-motion-pack/vrma/VRMA_04.vrma",
+	wave: "/motions/vrma-motion-pack/vrma/VRMA_02.vrma",
+	celebration: "/motions/vrma-motion-pack/vrma/VRMA_03.vrma",
+	dance: "/motions/vrma-motion-pack/vrma/VRMA_05.vrma",
+};
+const LOOPING_BODY_MOTIONS = new Set<BodyState>(["idleDance", "dance"]);
 const MOUTH_PRESETS = ["aa", "ee", "ih", "oh", "ou"] as const;
 const FACE_EXPRESSION_NAMES = [
 	"happy",
@@ -77,6 +93,12 @@ type LipSyncState = {
 	pauseUntil: number;
 	peak: number;
 	cadenceOffset: number;
+};
+type BodyMotionState = {
+	mixer: THREE.AnimationMixer;
+	actions: Partial<Record<BodyState, THREE.AnimationAction>>;
+	activeAction: THREE.AnimationAction | null;
+	activeState: BodyState | null;
 };
 
 export type AvatarCanvasStatus = "loading" | "ready" | "unsupported" | "error";
@@ -893,6 +915,93 @@ const dampExpressionValue = (
 	);
 };
 
+const loadBodyMotion = (path: string) =>
+	new Promise<VRMAnimation>((resolve, reject) => {
+		const loader = new GLTFLoader();
+		loader.register((parser) => new VRMAnimationLoaderPlugin(parser));
+
+		loader.load(
+			path,
+			(gltf) => {
+				const animation = (gltf.userData.vrmAnimations as
+					| VRMAnimation[]
+					| undefined)?.[0];
+
+				if (!animation) {
+					reject(new Error(`No VRM animation was found in ${path}.`));
+					return;
+				}
+
+				resolve(animation);
+			},
+			undefined,
+			reject,
+		);
+	});
+
+const createBodyOnlyClip = (animation: VRMAnimation, vrm: VRM) => {
+	const humanoidTracks = createVRMAnimationHumanoidTracks(
+		animation,
+		vrm.humanoid as unknown as Parameters<
+			typeof createVRMAnimationHumanoidTracks
+		>[1],
+		vrm.meta.metaVersion,
+	);
+
+	return new THREE.AnimationClip("BodyMotion", animation.duration, [
+		...humanoidTracks.translation.values(),
+		...humanoidTracks.rotation.values(),
+	]);
+};
+
+const startBodyMotion = (
+	motionState: BodyMotionState,
+	bodyState: BodyState,
+	reducedMotion: boolean,
+) => {
+	if (reducedMotion || motionState.activeState === bodyState) {
+		return;
+	}
+
+	const nextAction = motionState.actions[bodyState];
+	if (!nextAction) {
+		return;
+	}
+
+	nextAction.enabled = true;
+	nextAction.reset();
+	if (LOOPING_BODY_MOTIONS.has(bodyState)) {
+		nextAction.clampWhenFinished = false;
+		nextAction.setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY);
+	} else {
+		nextAction.clampWhenFinished = true;
+		nextAction.setLoop(THREE.LoopOnce, 1);
+	}
+	nextAction.fadeIn(BODY_MOTION_FADE_SECONDS);
+	nextAction.play();
+
+	if (motionState.activeAction && motionState.activeAction !== nextAction) {
+		motionState.activeAction.fadeOut(BODY_MOTION_FADE_SECONDS);
+	}
+
+	motionState.activeAction = nextAction;
+	motionState.activeState = bodyState;
+};
+
+const stopBodyMotion = (motionState: BodyMotionState | null) => {
+	if (!motionState) {
+		return;
+	}
+
+	for (const action of Object.values(motionState.actions)) {
+		action?.stop();
+	}
+
+	motionState.mixer.stopAllAction();
+	motionState.activeAction = null;
+	motionState.activeState = null;
+};
+
 const RoomBlock = ({
 	color,
 	position,
@@ -1084,6 +1193,9 @@ function VRMAvatar({
 }) {
 	const [vrm, setVrm] = useState<VRM | null>(null);
 	const bodyRigRef = useRef<BodyRig>({});
+	const bodyMotionRef = useRef<BodyMotionState | null>(null);
+	const bodyStateRef = useRef(bodyState);
+	const reducedMotionRef = useRef(reducedMotion);
 	const blinkWindowRef = useRef({
 		start: 0,
 		end: 0,
@@ -1099,6 +1211,11 @@ function VRMAvatar({
 		peak: 0.8,
 		cadenceOffset: Math.random() * Math.PI * 2,
 	});
+
+	useEffect(() => {
+		bodyStateRef.current = bodyState;
+		reducedMotionRef.current = reducedMotion;
+	}, [bodyState, reducedMotion]);
 
 	useEffect(() => {
 		let disposed = false;
@@ -1150,9 +1267,75 @@ function VRMAvatar({
 
 		return () => {
 			disposed = true;
+			stopBodyMotion(bodyMotionRef.current);
+			bodyMotionRef.current?.mixer.uncacheRoot(
+				bodyMotionRef.current.mixer.getRoot(),
+			);
+			bodyMotionRef.current = null;
 			bodyRigRef.current = {};
 		};
 	}, [modelPath, onStatusChange]);
+
+	useEffect(() => {
+		if (!vrm) return;
+
+		let disposed = false;
+		const mixer = new THREE.AnimationMixer(vrm.scene);
+		const motionState: BodyMotionState = {
+			mixer,
+			actions: {},
+			activeAction: null,
+			activeState: null,
+		};
+		bodyMotionRef.current = motionState;
+
+		void Promise.all(
+			(
+				Object.entries(BODY_STATE_MOTION_PATHS) as [BodyState, string][]
+			).map(async ([state, path]) => {
+				const motion = await loadBodyMotion(path);
+				if (disposed) return;
+
+				const clip = createBodyOnlyClip(motion, vrm);
+				const action = mixer.clipAction(clip);
+				action.enabled = false;
+				motionState.actions[state] = action;
+			}),
+		)
+			.then(() => {
+				if (disposed) return;
+
+				startBodyMotion(
+					motionState,
+					bodyStateRef.current,
+					reducedMotionRef.current,
+				);
+			})
+			.catch((error) => {
+				console.error("Failed to load VRMA body motions:", error);
+			});
+
+		return () => {
+			disposed = true;
+			stopBodyMotion(motionState);
+			mixer.uncacheRoot(vrm.scene);
+			if (bodyMotionRef.current === motionState) {
+				bodyMotionRef.current = null;
+			}
+		};
+	}, [vrm]);
+
+	useEffect(() => {
+		const motionState = bodyMotionRef.current;
+		if (!motionState) return;
+
+		if (reducedMotion) {
+			stopBodyMotion(motionState);
+			return;
+		}
+
+		startBodyMotion(motionState, bodyState, false);
+	}, [bodyState, reducedMotion]);
 
 	useFrame(({ clock }, delta) => {
 		if (!vrm) return;
@@ -1160,6 +1343,9 @@ function VRMAvatar({
 		const time = clock.getElapsedTime();
 		const expressiveTime = reducedMotion ? 0 : time;
 		const effectiveSpeechState = reducedMotion ? "silent" : speechState;
+		const activeBodyMotion = Boolean(
+			bodyMotionRef.current?.activeAction && !reducedMotion,
+		);
 		const lipSyncState = lipSyncStateRef.current;
 		const mouthTargets = createMouthTargets();
 		const faceTargets = createFaceTargets();
@@ -1238,12 +1424,23 @@ function VRMAvatar({
 			applyTalkingState(faceTargets, speechEnergy);
 		}
 
-		const sceneMotion = getManualSceneMotion(
-			bodyState,
-			expressiveTime,
-			effectiveSpeechState,
-			reducedMotion ? 0 : speechEnergy,
-		);
+		bodyMotionRef.current?.mixer.update(activeBodyMotion ? delta : 0);
+
+		const sceneMotion = activeBodyMotion
+			? {
+					rotationX: 0,
+					rotationY: Math.PI,
+					rotationZ: 0,
+					positionX: 0,
+					positionYOffset: 0,
+					breathingScale: 0,
+				}
+			: getManualSceneMotion(
+					bodyState,
+					expressiveTime,
+					effectiveSpeechState,
+					reducedMotion ? 0 : speechEnergy,
+				);
 		const sceneDamping = getSceneDamping(bodyState);
 		const breathing = Math.sin(expressiveTime * 1.6);
 		const targetPositionY =
@@ -1281,14 +1478,16 @@ function VRMAvatar({
 			sceneDamping.position,
 			delta,
 		);
-		applyManualBodyPose(
-			bodyRigRef.current,
-			bodyState,
-			effectiveSpeechState,
-			expressiveTime,
-			reducedMotion ? 0 : speechEnergy,
-			delta,
-		);
+		if (!activeBodyMotion) {
+			applyManualBodyPose(
+				bodyRigRef.current,
+				bodyState,
+				effectiveSpeechState,
+				expressiveTime,
+				reducedMotion ? 0 : speechEnergy,
+				delta,
+			);
+		}
 
 		for (const preset of MOUTH_PRESETS) {
 			dampExpressionValue(

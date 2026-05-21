@@ -143,6 +143,25 @@ export const runApiTests = async () => {
 	);
 
 	await run(
+		"ensureAllowedOrigin allows loopback origins outside production",
+		() => {
+			process.env.ALLOWED_ORIGINS = "https://avatar.example";
+
+			const request = new Request("http://127.0.0.1:3000/api/tts", {
+				method: "POST",
+				headers: {
+					Origin: "http://127.0.0.1:3000",
+				},
+			});
+
+			assert.deepEqual(ensureAllowedOrigin(request), {
+				allowed: true,
+				origin: "http://127.0.0.1:3000",
+			});
+		},
+	);
+
+	await run(
 		"ensureAllowedOrigin rejects a request from an unlisted origin",
 		() => {
 			process.env.ALLOWED_ORIGINS = "https://avatar.example";

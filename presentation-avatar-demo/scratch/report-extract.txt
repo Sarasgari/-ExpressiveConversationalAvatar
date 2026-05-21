@@ -1,0 +1,1411 @@
+\n\n--- PAGE 1 ---\n1 
+ 
+Design and Evaluation of an Expressive 
+Conversational Avatar Interface for Large Language 
+Model Interaction 
+by 
+Sara Asgari 
+A dissertation submitted in partial fulfilment of the requirements for the degree of 
+Bachelor of Science in Computer Science 
+School of Computer Science and Digital Technologies 
+Aston University 
+Supervisor: James Borg 
+2026 
+  
+\n\n--- PAGE 2 ---\n2 
+Abstract 
+Recent advances in large language models (LLMs) have significantly improved the 
+quality of conversational artificial intelligence, enabling systems to generate context -
+aware and coherent responses. However, many existing systems remain predominantly 
+text-based, offering limited visual or expressive interaction, which can reduce user 
+engagement and perceived naturalness. This project addresses this limitation by 
+designing and evaluating an expressive avatar -based conversational interface that 
+integrates an LLM-driven chatbot with a visual avatar capable of state -based animation 
+and facial expression. 
+The system is implemented using a modern web -based architecture, combining a 
+TypeScript-based front end, a conversational AI backend powered by the OpenAI API, 
+and a 3D avatar model integrated using a real -time rendering framework. Rather than 
+attempting full emotional intelligence or phoneme -level lip synchronisation, the project 
+adopts a lightweight, state -driven approach to simulate emotional responsiveness 
+through predefined avatar behaviours such as idle, thinking, talking, and positive 
+expression. 
+Evaluation is conducted through a combination of requirement -based testing and a 
+small-scale user study focusing on usability, engagement, and perceived naturalness. 
+The results aim to assess whether the addition of an expressive avatar improves the 
+overall interaction experience compared to traditional text-based interfaces. 
+The contribution of this project lies in demonstrating a practical and scalable approach 
+to enhancing conversational systems through visual interaction design, highlighting the 
+importance of integrating expressive cues alongside language generation in modern AI 
+interfaces. 
+ \n\n--- PAGE 3 ---\n3 
+ 
+ 
+ 
+Acknowledgements 
+I would like to express my sincere and heartfelt gratitude to my supervisor,  Dr. James 
+Borg, for his continuous support, guidance, and patience throughout this project. His 
+thoughtful feedback and encouragement have played a crucial role in shaping both my 
+work and my confidence during this process. 
+I am especially grateful for his understanding and kindness during a particularly difficult 
+time, as my home country was going through challenging circumstances. His support 
+and flexibility meant more to me than I can fully express, and it allowed me to continue 
+working on this project during a period that was both emotionally and mentally 
+demanding. 
+Finally, I am deeply grateful for the opportunity to complete this project and for all the 
+support I have received along the way. 
+  \n\n--- PAGE 4 ---\n4 
+Table of Contents 
+List of Figures................................................................................................................................................. 7 
+List of Tables .................................................................................................................................................. 7 
+ Chapter 1: Introduction .................................................................................................................... 8 
+1.1 Project Context ................................ ................................ ................................ ............................  8 
+1.2 Problem Statement ................................ ................................ ................................ .....................  9 
+1.3 Aim and Objectives ................................ ................................ ................................ ..................  10 
+1.4 Scope of the Project ................................ ................................ ................................ .................  11 
+1.5 Report Structure ................................ ................................ ................................ ........................  12 
+ Chapter 2: Background Research and Related Work................................................... 13 
+2.1 Conversational AI and Dialogue Systems ................................ ................................ ............ 13 
+2.2 Embodied Conversational Agents and AI Avatars ................................ .............................  14 
+2.3 Emotion-Aware and Empathetic Conversational Systems ................................ ......... 15 
+2.4 Multimodal Response Generation ................................ ................................ .......................  17 
+2.5 Avatar Animation, Expression and Perceived Realism................................ ....................  18 
+2.6 Human-Computer Interaction, Usability and Accessibility ................................ ............ 19 
+2.7 Ethical and Privacy Considerations................................ ................................ .......................  19 
+2.8 Research Gap and Influence on This Project ................................ ................................ ...... 20 
+2.9 Summary ................................ ................................ ................................ ................................ ....... 21 
+ Chapter 3: Methodology and Requirements ..................................................................... 22 
+3.1 Introduction ................................ ................................ ................................ ................................ . 22 
+3.2 Methodological Approach ................................ ................................ ................................ ........ 22 
+3.3 Functional Requirements ................................ ................................ ................................ ........ 23 
+3.4 Non-Functional Requirements ................................ ................................ ...............................  25 \n\n--- PAGE 5 ---\n5 
+3.5 MosCoW Prioritisation................................ ................................ ................................ .............. 26 
+3.6 Design Rational ................................ ................................ ................................ ..........................  27 
+ Chapter 4: Design and Architecture ...................................................................................... 27 
+4.1 Chapter Introduction ................................ ................................ ................................ ................  27 
+4.2 User Interface Design ................................ ................................ ................................ .............. 28 
+4.3 Overall System Architecture ................................ ................................ ................................ . 29 
+4.4 Structured Response Design ................................ ................................ ................................  30 
+4.5 Avatar Rendering Architecture ................................ ................................ .............................  31 
+4.6 Voice and TTS Architecture ................................ ................................ ................................ ..... 32 
+4.7 Authentication and Persistence Design ................................ ................................ ............... 33 
+4.8 Fallback and Error-Handling Design ................................ ................................ ....................  34 
+4.9 Design Justification ................................ ................................ ................................ ....................  35 
+4.10 Chapter Summary................................ ................................ ................................ .......................  35 
+ Chapter 5: Testing and Evaluation ......................................................................................... 36 
+5.1 Testing Strategy ................................ ................................ ................................ ........................  36 
+5.2 Functional Testing ................................ ................................ ................................ ....................  38 
+5.3 Usability Evaluation................................ ................................ ................................ ..................  44 
+5.4 Accessibility and Responsive Evaluation ................................ ................................ ........ 46 
+5.5 Chapter Summary................................ ................................ ................................ .......................  48 
+ Chapter 6: Discussion .................................................................................................................. 49 
+6.1 Interpretation of Results ................................ ................................ ................................ .......... 49 
+6.2 Strengths of the System ................................ ................................ ................................ ............ 50 
+6.3 Limitations ................................ ................................ ................................ ................................ ... 51 
+6.4 Ethical, Privacy and Accessibility Considerations ................................ .............................  52 
+6.5 Chapter Summary................................ ................................ ................................ .......................  53 \n\n--- PAGE 6 ---\n6 
+ Chapter 7: Conclusion and Future Work ............................................................................ 53 
+7.1 Conclusion ................................ ................................ ................................ ................................ .... 53 
+7.2 Future Work ................................ ................................ ................................ ................................  55 
+ References .......................................................................................................................................... 58 
+Appendices ................................ ................................ ................................ ................................ ................  59 
+Appendix: Test Plans................................ ................................ ................................ ...............................  59 
+ 
+ 
+ 
+  \n\n--- PAGE 7 ---\n7 
+List of Figures 
+Figure 4.1 Overall system architecture diagram ............................................................ 28 
+Figure 4.2 Message-to-avatar sequence diagram ......................................................... 31 
+Figure 4.3 TTS pipeline diagram ................................................................................... 33 
+Figure 5.1 ...................................................................................................................... 38 
+Figure 5.2 shows the terminal evidence from the final verification run. The project 
+passed linting, type checking, server/library tests, production build, and Playwright end-
+to-end tests. The E2E output confirms that three browser tests passed, covering guest-
+to-account migration, conversation restore, TTS failure mode, and reduced 
+motion/avatar visibility ................................................................................................... 38 
+Figure 5.3 shows the main interface used for functional testing. The interface contains 
+the avatar stage, chat panel, status indicators, settings, dashboard access, and sign-in 
+controls. ......................................................................................................................... 39 
+Figure 5.4 shows a functional chat interaction. This demonstrates that the user 
+message and assistant response are displayed in the interface. .................................. 40 
+Figure 5.5 Server/library test output showing 39 checks passed. ................................. 42 
+Figure 5.6 Playwright E2E output showing 3 Chromium tests passed .......................... 43 
+Figure 5.7 Preferences dialog showing voice, avatar visibility, reduced motion, and 
+layout options. ............................................................................................................... 45 
+Figure 5.8 shows the authentication interface used for registration and login. .............. 46 
+Figure 5.9 shows the dashboard, which supports account/avatar-related controls and 
+personalisation. ............................................................................................................. 47 
+Figure 5.10 mobile responsive layout ............................................................................ 47 
+List of Tables 
+Table 3.1 Functional Requirements............................................................................... 24 
+Table 5.1 Latest Verification Results ............................................................................. 36 
+Table 5.2 Server and Library Test Coverage ................................................................ 40 
+Table 5.3 End to End Test Evidence ............................................................................. 43 \n\n--- PAGE 8 ---\n8 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Chapter 1: Introduction 
+1.1 Project Context 
+Conversational artificial intelligence has become an increasingly important area within 
+modern computing. Chatbots and virtual assistants are now used in education, 
+customer service, entertainment, healthcare support, productivity software, and 
+personal digital services. These systems allow users to interact with software through 
+natural language rather than fixed menus or commands. However, many conversational 
+systems remain primarily text -based, which can make interaction feel limited, 
+impersonal, or less engaging. 
+Recent developments in large language models have improved the quality of 
+conversational AI by enabling systems to generate more flexible, context -aware, and 
+human-like responses. At the same time, advances in browser -based graphics, text-to-
+speech, and interactive web development have made it possible to create richer user 
+interfaces that combine text, speech, animation, and 3D visual elements. These 
+developments create an opportunity to move beyond traditional chatbot interfaces and 
+design more expressive AI assistants. 
+This project explores that opportunity through the development of an AI -powered avatar 
+assistant. The system allows users to communicate with an assistant through a chat 
+interface while also viewing a 3D avatar that reacts using facial expressions, body 
+movement, and speech animation. The assistant can generate text responses, speak \n\n--- PAGE 9 ---\n9 
+them aloud using text-to-speech, and update the avatar’s behaviour based on emotional 
+metadata returned with the AI response. 
+The project is relevant to the wider field of human -computer interaction because it 
+investigates how conversational AI can be made more engaging through embodiment. 
+Instead of presenting the assistant as only a text box, the system gives it a visual and 
+vocal presence. This supports a more interactive form of communication and provides a 
+practical example of how large language models, 3D avatars, and web technologies can 
+be integrated into one application. 
+. 
+ 
+1.2 Problem Statement 
+Traditional chatbot systems often provide useful responses, but their interaction style is 
+limited. A text-only chatbot can answer questions or provide information, but it does not 
+communicate through facial expression, posture, gesture, or tone of voice. This can 
+reduce the feeling of social presence and make the system less engaging for users, 
+especially in applications where personality, empathy, or companionship are important. 
+Another issue is that many chatbot prototypes focus only on message generation and 
+do not include wider application features that users expect from a complete system. 
+Features such as authentication, saved chat history, user preferences, avatar selection, 
+voice control, error handling, and responsive design are important for usability and 
+reliability. Without these features, a chatbot may work as a demonstration but may not 
+provide a complete user experience. 
+There is also a technical challenge in connecting AI -generated language with avatar 
+behaviour. A language model normally returns only text, but an expressive avatar 
+requires additional information such as emotion, facial expression, body state, and 
+speaking state. Therefore, the system must be designed so that the assistant’s 
+response can drive both the conversation and the avatar’s visual behaviour. \n\n--- PAGE 10 ---\n10 
+This project addresses these problems by developing a full -stack AI avatar assistant 
+that combines conversational AI, structured emotion metadata, text -to-speech, 3D VRM 
+avatar rendering, user authentication, and persistent conversation storage. The 
+intention is to produce a system that is more expressive and interactive than a 
+conventional text-based chatbot. 
+1.3 Aim and Objectives 
+The aim of this project is to design, implement, and evaluate a web-based AI avatar 
+assistant that combines natural language conversation, voice output, emotional 
+response mapping, 3D avatar animation, and persistent user interaction. 
+The objectives of the project are: 
+1. To investigate existing research on conversational AI, embodied conversational 
+agents, AI avatars, empathetic dialogue systems, and human-computer 
+interaction. 
+2. To identify the functional and non-functional requirements for an interactive AI 
+avatar assistant. 
+3. To design a responsive user interface that combines a chat panel, 3D avatar 
+stage, dashboard, avatar selection, authentication controls, and user 
+preferences. 
+4. To implement a chat system that sends user messages to a large language 
+model and returns assistant responses. 
+5. To structure assistant responses so that they include both reply text and 
+metadata for emotion and avatar behaviour. 
+6. To implement a 3D avatar renderer using VRM models, React Three Fiber, and 
+Three.js. 
+7. To implement avatar behaviour including facial expressions, body states, mouth 
+movement, idle movement, and fallback rendering. 
+8. To implement text-to-speech output and synchronise spoken responses with 
+avatar speaking behaviour. \n\n--- PAGE 11 ---\n11 
+9. To provide account features including registration, login, logout, guest access, 
+and signed session handling. 
+10. To save and restore conversation history for both guest users and authenticated 
+users. 
+11. To test the system using functional, non-functional, usability, and performance 
+evaluation methods. 
+12. To critically evaluate the strengths, limitations, ethical considerations, and 
+possible future improvements of the system. 
+1.4 Scope of the Project 
+The scope of this project is the development of a working full -stack web application that 
+demonstrates an AI -powered avatar assistant. The system focuses on combining 
+conversational AI with a 3D visual avatar and spoken responses. It includes the main 
+user-facing features needed to support a complete interaction flow, including guest 
+access, user accounts, avatar selection, preferences, saved conversations, and 
+dashboard access. 
+The project uses Next.js, React, TypeScript, OpenAI, text -to-speech services, React 
+Three Fiber, Three.js, and VRM avatar models. The application is designed to run in a 
+modern web browser and does not require a separate desktop or mobile application. 
+The system also includes security and reliability features such as signed cookies, input 
+validation, rate limiting, origin checks, and fallback handling. 
+The project does not aim to create a fully human -like digital human or a professional 
+counselling, medical, legal, or financial advisor. The assistant is intended as an 
+interactive AI companion and demonstration of multimodal conversational interaction. 
+The avatar animation is procedural rather than motion -captured, and the lip -sync is 
+approximate rather than fully phoneme -accurate. The evaluation is also limited to the 
+scale of an individual final -year project, rather than a large commercial deployment or 
+long-term user study. \n\n--- PAGE 12 ---\n12 
+1.5 Report Structure 
+This dissertation is organised into eight main chapters. 
+Chapter 1 introduces the project context, problem statement, aim and objectives, project 
+scope, and report structure. 
+Chapter 2 presents the background research and literature review. It examines 
+conversational AI, dialogue systems, embodied conversational agents, AI avatars, 
+empathetic systems, multimodal interaction, and relevant human -computer interaction 
+research. 
+Chapter 3 explains the project methodology and requirements. It describes the 
+development approach, requirements gathering process, functional and non -functional 
+requirements, project planning, and the professional process followed during 
+development. 
+Chapter 4 presents the system design and architecture. It explains the user interface 
+design, system architecture, frontend structure, API route design, large language model 
+connection, avatar renderer, text-to-speech pipeline, state management, and data flow. 
+Chapter 5 describes the implementation of the system. It covers the development 
+environment, chat interface implementation, avatar implementation, voice and text -to-
+speech implementation, authentication, persistence, and development challenges. 
+Chapter 6 presents the testing and evaluation of the system. It discusses the testing 
+strategy, functional testing, usability evaluation, performance and latency evaluation, 
+failed test cases, and whether the system met its requirements. 
+Chapter 7 discusses the results of the project. It interprets the evaluation findings, 
+identifies the strengths of the system, explains limitations, and considers ethical, 
+privacy, and accessibility issues. 
+Chapter 8 concludes the dissertation by summarising the project contribution and main 
+outcomes. It also proposes future work, including improved emotion detection, more 
+avatar customisation, better lip -sync, wider deployment, production monitoring, and 
+longer user studies. \n\n--- PAGE 13 ---\n13 
+ Chapter 2: Background Research and Related Work 
+This chapter reviews research relevant to the development of an AI -powered avatar 
+assistant. The project combines several areas of computer science, including 
+conversational artificial intelligence, embodied conversational agents, affective 
+computing, multimodal interaction, text -to-speech, and human -computer interaction. 
+The purpose of this review is to understand existing work, identify limitations in current 
+systems, and explain how previous research influenced the design of the proposed 
+system. 
+The reviewed literature shows that conversational AI has moved from rule -based and 
+task-specific systems towards more flexible large language model -based systems. 
+However, many conversational systems are still text -focused and lack expressive visual 
+or vocal behaviour. Research on embodied conversational agents and empathetic 
+dialogue systems suggests that avatars, facial expressions, voice, and emotional 
+responses can make interaction more engaging and socially meaningful. At the same 
+time, the literature also highlights challenges such as emotional accuracy, 
+synchronisation between modalities, privacy, evaluation difficulty, and the risk of poorly 
+matched avatar behaviour. 
+This project responds to these findings by developing a web -based AI avatar assistant 
+that combines LLM -generated replies, structured emotion metadata, speech output, 
+VRM avatar animation, user accounts, preferences, and persistent conversation history. 
+2.1 Conversational AI and Dialogue Systems 
+Conversational AI refers to computer systems that communicate with users through 
+natural language. These systems include chatbots, digital assistants, customer service 
+agents, and open-domain dialogue systems. Algherairy and Ahmed (2023) explain that 
+dialogue systems are commonly divided into two main categories: task -oriented 
+dialogue systems and open -domain dialogue systems. Task -oriented systems help 
+users complete specific goals, such as booking appointments or retrieving information, 
+while open-domain systems focus on broader conversation and engagement. \n\n--- PAGE 14 ---\n14 
+Earlier chatbot systems were often rule -based, meaning that responses were selected 
+from predefined scripts or decision trees. While these systems were predictable, they 
+were limited because they could not easily handle unexpected user input. Modern 
+dialogue systems increasingly use machine learning and large language models to 
+generate more flexible and context -aware responses. This makes conversations feel 
+more natural, but also introduces issues such as hallucination, inconsistent responses, 
+and difficulty evaluating quality. 
+Algherairy and Ahmed (2023) also highlight that evaluation remains a major challenge 
+in dialogue system research. A system may produce grammatically correct responses 
+but still fail to satisfy users emotionally or contextually. This is particularly important for 
+the current project because the aim is not only to generate correct text, but also to 
+create a more engaging interaction through voice and avatar behaviour. 
+The dialogue systems literature influenced this project in two main ways. First, it justified 
+the use of a large language model rather than a purely rule -based chatbot. Second, it 
+showed that response quality should be evaluated through both technical testing and 
+user experience, because conversational success depends on more than whether the 
+system returns a message. 
+2.2  Embodied Conversational Agents and AI Avatars 
+Embodied conversational agents are systems that combine conversational ability with a 
+visible body, face, avatar, or robot. Unlike text -only chatbots, embodied agents can 
+communicate through non-verbal cues such as facial expression, gesture, posture, and 
+eye movement. These features can increase social presence and make interaction feel 
+more natural. 
+Cherakara et al. (2023) present FurChat, an embodied conversational agent using large 
+language models with facial expressions. The system was deployed on a Furhat robot 
+as a receptionist and combined open -domain conversation, closed -domain factual 
+information, speech output, and expressive facial behaviour. This paper is directly 
+relevant because it shows how LLMs can be used not only for text generation, but also 
+as part of an expressive embodied interaction system. \n\n--- PAGE 15 ---\n15 
+However, FurChat also demonstrates some limitations. The authors note challenges 
+such as hallucination, limited evaluation, and constraints around one -to-one interaction. 
+These issues are relevant to this project because they show that LLM -based embodied 
+agents need guardrails, evaluation, and careful design. In response, the Avatar 
+Assistant project uses structured responses, input validation, rate limiting, and fallback 
+behaviour to make the system more controlled. 
+Research on AI avatars in education also supports the value of avatar -based 
+interaction. Rodriguez and Hemachandran (2023) argue that AI avatars can support 
+personalised learning, engagement, and inclusive education. Fink, Robinson and Ertl 
+(2024) similarly discuss how AI -based avatars may change teaching and learning by 
+providing more interactive and adaptive experiences. Although this project is not limited 
+to education, these studies support the broader idea that avatars can make digital 
+systems more engaging and accessible. 
+Ukenova et al. (2025) evaluate an avatar -based learning system and argue that 
+emotionally expressive avatars may improve engagement and personalisation. Their 
+work is useful because it shows that avatar systems should not rely only on static or 
+generic animation. Instead, emotional expression and context -sensitive behaviour are 
+important for making avatars feel more natural. This directly influenced the current 
+project’s use of emotion states and body states. 
+ 
+2.3 Emotion-Aware and Empathetic Conversational Systems 
+Emotion-aware conversational systems attempt to detect, interpret, or respond to the 
+user’s emotional state. This area is closely related to affective computing, where 
+systems are designed to recognise and respond to human emotion. 
+Raamkumar and Yang (2023) review advances, gaps, and opportunities in empathetic 
+conversational systems. They explain that empathy in dialogue systems can involve 
+cognitive empathy, affective empathy, and empathic concern. Their review shows that 
+many systems rely heavily on text -based datasets and that multimodal empathy 
+remains underdeveloped. They also argue that stronger systems often benefit from \n\n--- PAGE 16 ---\n16 
+emotion-cause reasoning, external knowledge, affect matching, user modelling, and 
+richer empathetic behaviour. 
+This finding is important because it identifies a research gap that the current project 
+addresses at a practical level. The Avatar Assistant does not attempt to solve all 
+problems in empathetic AI, but it does move beyond text -only interaction by connecting 
+AI responses to avatar expression and speech output. The project uses a structured 
+response format where the language model returns the assistant reply together with an 
+emotion and avatar state. This allows the system to map conversational meaning onto 
+visual behaviour. 
+Jung et al. (2022) propose an emotion -based Korean multimodal empathetic dialogue 
+system. Their system included emotion detection, empathetic response generation, 
+speech recognition, speech synthesis, and visual interfaces. A particularly important 
+finding from this paper is that visual output improves interaction only when it is 
+appropriate to the emotional and conversational context. In their evaluation, a cat face -
+based interface performed better than a more general avatar interface because the 
+avatar gestures were too generic and randomly selected. 
+This is a key lesson for the current project. It suggests that simply adding an avatar is 
+not enough. If avatar behaviour is poorly matched to the conversation, it may reduce 
+rather than improve user experience. Therefore, this project maps avatar expressions 
+and body states to emotional metadata from the assistant response, rather than 
+choosing movements randomly. 
+Saffaryazdi et al. (2025) explore empathetic conversational agents that use neural and 
+physiological signals to detect emotion in real time. Their digital human mirrored 
+participant emotions and produced higher perceived empathy and rapport than a neutral 
+agent. This work shows the potential of real -time emotion -aware agents, but it also 
+highlights challenges such as recognition accuracy, individual differences, emotional 
+timing, and the complexity of collecting physiological data. For this project, physiological 
+sensing was outside scope, but the paper supports the principle that emotional 
+responsiveness can improve human-AI interaction. 
+ \n\n--- PAGE 17 ---\n17 
+2.4 Multimodal Response Generation 
+Multimodal response generation refers to systems that produce or process more than 
+one type of communication, such as text, speech, images, facial animation, or gestures. 
+This is highly relevant because the Avatar Assistant generates text, speech, and avatar 
+behaviour from a single user message. 
+Fei et al. (2024) introduce EmpathyEar, an open -source avatar -based multimodal 
+empathetic chatbot. The system supports text, speech, and video input and can 
+produce text, emotional speech, and talking -face avatar output. Its design uses a meta -
+response process where the system reasons about emotion, scene context, textual 
+reply, and avatar profile before producing the final multimodal response. This paper is 
+one of the most directly relevant sources because it demonstrates the value of aligning 
+emotional, verbal, and visual outputs. 
+The current project uses a simpler but related approach. Instead of generating full 
+talking-face video, it generates a structured chat response containing text and emotion 
+metadata. The frontend then uses this metadata to control a VRM avatar and TTS 
+playback. This approach is more achievable within the scope of an individual final -year 
+project while still applying the same principle of multimodal alignment. 
+Zhang et al. (2025) introduce a benchmark for multimodal empathetic response 
+generation involving text, speech, and avatar -based visual output. Their work highlights 
+the importance of synchronising content and emotional style across modalities. This is 
+highly relevant because a multimodal assistant can feel inconsistent if the spoken voice, 
+text content, and avatar expression do not match. For example, a sad response should 
+not be paired with a celebratory gesture. 
+Zhang et al. (2024) also present STICKERCONV, a dataset and framework for 
+multimodal empathetic responses using stickers. Although stickers are different from 3D 
+avatars, the research is relevant because it shows that visual elements can strengthen 
+emotional communication when they are contextually appropriate. It also reinforces the 
+idea that multimodal empathy is not just about adding images or animation, but about 
+selecting the right visual response at the right time. \n\n--- PAGE 18 ---\n18 
+Together, these studies influenced the project’s design decision to treat the assistant 
+response as a multimodal event. A user message does not only produce text; it triggers 
+text display, voice generation, transcript reveal, avatar emotion, body movement, and 
+mouth animation. 
+ 
+2.5 Avatar Animation, Expression and Perceived Realism 
+For an avatar assistant to feel engaging, the avatar must appear responsive and 
+believable. This does not necessarily require photorealism, but it does require 
+movement that feels intentional and connected to the conversation. 
+Sharp and Bernardet (2025) examine perceived realism of micro -movement strategies 
+in artificial social agents. Their work is relevant because small movements, such as idle 
+motion, blinking, breathing, and slight posture changes, can affect how lifelike an agent 
+appears. This supports the design choice in the current project to include idle 
+movement, blinking, breathing -style motion, and smooth state transitions rather than 
+leaving the avatar static. 
+Ukenova et al. (2025) also emphasise the importance of sentiment -driven expressions 
+in avatar-based systems. Their research suggests that avatar systems can be improved 
+by aligning gestures and expressions with emotional meaning. This supports the 
+project’s use of facial expression mapping, body states, and emotion-based animation. 
+The current project implements procedural avatar animation using VRM models. The 
+avatar renderer controls facial expressions, body poses, blinking, idle motion, and 
+mouth presets. Mouth movement is generated procedurally using vowel -like shapes 
+such as aa, ee, ih, oh, and ou. This is not as accurate as phoneme-based lip-sync, but it 
+is appropriate for the project scope and creates a convincing speaking effect when 
+combined with audio playback. 
+The literature suggests that avatar behaviour should be meaningful rather than 
+decorative. This influenced the system architecture: emotional state, body state, and 
+speech state are separated so that different aspects of avatar behaviour can be 
+controlled independently. \n\n--- PAGE 19 ---\n19 
+2.6 Human-Computer Interaction, Usability and Accessibility 
+Human-computer interaction research is important because the success of the project 
+depends not only on technical implementation, but also on whether users can 
+understand and enjoy the system. A conversational avatar may be technically 
+impressive but still fail if the interface is confusing, slow, inaccessible, or uncomfortable. 
+Research on AI avatars in education suggests that avatars can support engagement 
+and personalisation, but also raise concerns around accessibility, inclusivity, privacy, 
+and ethical use (Rodriguez and Hemachandran, 2023; Fink, Robinson and Ertl, 2024). 
+These issues are relevant beyond education because any AI avatar system may 
+influence user trust and expectations. 
+For this project, accessibility considerations influenced several design decisions. The 
+system includes reduced motion support, avatar visibility controls, fallback UI for 
+unsupported WebGL, and a chat interface that remains usable even if the avatar does 
+not load. These choices are important because users may have motion sensitivity, 
+slower devices, or browsers that cannot support full 3D rendering. 
+Usability also influenced the decision to include status indicators for avatar, voice, 
+mood, and storage. These indicators help users understand what the system is doing. 
+For example, users can see whether the avatar is loading, whether voice is muted, and 
+whether history is saved to an account or only to the current session. 
+2.7 Ethical and Privacy Considerations 
+AI avatar assistants raise ethical and privacy concerns because they may collect 
+personal messages, create a sense of social presence, and rely on third -party AI 
+services. Users may disclose emotional or sensitive information during conversation, 
+especially if the assistant appears empathetic or companion-like. 
+Raamkumar and Yang (2023) highlight the importance of responsible empathetic AI, 
+particularly because empathy -focused systems may affect user trust and emotional 
+engagement. Fink, Robinson and Ertl (2024) also discuss challenges around data 
+privacy, ethics, and responsible use of AI avatars in educational contexts. \n\n--- PAGE 20 ---\n20 
+These concerns influenced the project in several ways. The system uses signed 
+cookies for sessions and authentication, password hashing for user accounts, rate 
+limiting to reduce abuse, and validation on API routes. However, ethical limitations 
+remain. The assistant should not be presented as a human, therapist, doctor, lawyer, or 
+financial adviser. A production version should include clear privacy information 
+explaining what data is processed, how conversations are stored, and which external 
+services are used. 
+2.8 Research Gap and Influence on This Project 
+The reviewed literature shows that there is strong research interest in conversational AI, 
+embodied agents, empathetic dialogue, and multimodal response generation. However, 
+several gaps remain. 
+First, many conversational systems are still text -based, even when the research 
+acknowledges the importance of multimodal interaction. Second, some avatar systems 
+use gestures or expressions that are too generic, which can weaken the user 
+experience. Third, advanced multimodal empathetic systems often exist as research 
+prototypes or benchmark systems rather than practical web applications with user 
+accounts, persistence, preferences, and deployment considerations. Fourth, many 
+systems require complex input signals such as video, speech, or physiological data, 
+which may be difficult to implement ethically and practically in a student project. 
+This project addresses these gaps by implementing a practical web -based AI avatar 
+assistant. The system does not attempt to match the full complexity of advanced 
+multimodal research systems such as EmpathyEar or MERG. Instead, it applies their 
+core design principle: the assistant’s text, voice, and visual behaviour should be 
+emotionally aligned. This is achieved by using structured LLM output, emotion -to-avatar 
+mapping, text-to-speech, and procedural VRM animation. 
+The literature directly influenced the project in the following ways: 
+• Research on dialogue systems justified the use of LLM -based conversation and 
+systematic evaluation. \n\n--- PAGE 21 ---\n21 
+• Research on embodied agents justified the use of a visual avatar rather than a 
+text-only interface. 
+• Research on empathetic systems justified the use of emotion metadata and 
+affective response mapping. 
+• Research on multimodal generation justified the integration of text, speech, and 
+visual avatar behaviour. 
+• Research on avatar realism justified idle movement, blinking, expression 
+changes, and mouth animation. 
+• Research on HCI and ethics justified accessibility controls, fallback states, 
+privacy awareness, and usability testing. 
+ 
+ 
+2.9 Summary 
+This chapter reviewed the main academic areas that support the development of the 
+Avatar Assistant project. The literature shows that conversational AI has become more 
+powerful through large language models, but text -only interaction remains limited. 
+Embodied conversational agents and AI avatars can increase engagement by adding 
+visual presence, expression, and non -verbal communication. Empathetic dialogue 
+research shows that emotional awareness can improve user experience, but only when 
+emotional responses are appropriate and well synchronised across modalities. 
+The review also identified important limitations in existing work, including text -dominant 
+systems, weak multimodal alignment, limited practical deployment, emotional 
+recognition challenges, and ethical concerns. These findings shaped the design of the 
+project, which combines AI chat, structured emotion metadata, VRM avatar animation, 
+text-to-speech, persistence, authentication, preferences, and fallback behaviour. 
+Overall, the background research supports the need for a practical AI avatar assistant 
+and provides a clear foundation for the methodology, design, implementation, and 
+evaluation chapters that follow. \n\n--- PAGE 22 ---\n22 
+ 
+ Chapter 3: Methodology and Requirements 
+3.1 Introduction 
+This chapter explains the methodology and requirements used to guide the 
+development of the project. The project investigates a lightweight expressive avatar 
+interface for interaction with a Large Language Model chatbot. Rather than treating the 
+artefact as only a chatbot, the project is framed as a web -based system that connects 
+generated assistant responses to visual avatar behaviour, speech output, and 
+interaction states. 
+The main research question is: 
+“To what extent can a lightweight expressive avatar interface improve the perceived 
+engagement, naturalness, and usability of interaction with an LLM-based chatbot?” 
+Because the project could not be evaluated with real participants, the methodology 
+focuses on systematic non -participant evaluation. This includes requirements -based 
+testing, scenario-based avatar state testing, heuristic evaluation, cognitive walkthrough, 
+accessibility inspection, fallback testing, and performance measurement. This approach 
+allows the project to be assessed honestly while still producing evidence about 
+functionality, design quality, technical reliability, and usability risks. 
+ 
+3.2 Methodological Approach 
+The project followed an iterative design and implementation methodology. This was 
+appropriate because the artefact combined several interacting areas: conversational AI, 
+a chat interface, a 3D avatar renderer, text -to-speech output, authentication, 
+preferences, and conversation persistence. A linear method would have made it difficult 
+to refine the behaviour of the avatar as the system developed. Instead, the work was 
+divided into small stages, with each stage producing a testable part of the system. \n\n--- PAGE 23 ---\n23 
+The first stage involved identifying the problem and research gap. Existing LLM 
+chatbots are effective at generating text, but many interfaces remain visually limited. 
+Human conversation is normally multimodal, involving language, tone, facial expression, 
+gesture, and feedback signals. Full digital -human systems can provide rich multimodal 
+interaction, but they are often complex, expensive, and difficult to implement in a 
+lightweight web application. This project therefore explores a controlled state -based 
+alternative. 
+The second stage involved defining requirements. These requirements were divided 
+into functional and non -functional requirements. Functional requirements describe what 
+the system must do, such as sending messages, receiving structured LLM responses, 
+updating avatar states, playing voice responses, saving conversations, and supporting 
+authentication. Non-functional requirements describe qualities the system should have, 
+such as usability, accessibility, responsiveness, maintainability, security, graceful 
+fallback, and performance. 
+The third stage involved designing and implementing the system architecture. The main 
+design decision was to use structured LLM response metadata. Instead of returning 
+only assistant text, the chat API returns a reply, an emotion label, and an avatar state. 
+This allows the interface to map LLM output to avatar behaviour in a controlled and 
+testable way. 
+The final stage involved evaluation. Since no real users were available, the system was 
+evaluated using non -participant methods. These methods do not prove that users find 
+the system more engaging, but they can show whether the artefact behaves 
+consistently, meets its requirements, provides accessible alternatives, handles failures, 
+and is suitable for later participant evaluation. 
+ 
+3.3 Functional Requirements 
+The functional requirements define the main features needed for the system to operate 
+as an expressive LLM avatar interface. The core requirements are that the user can 
+send a message, receive an LLM-generated response, and see the avatar react through \n\n--- PAGE 24 ---\n24 
+visible states such as thinking, talking, happy, sad, confused, empathetic, and idle. 
+Voice output is also included so that the assistant can provide spoken responses, while 
+still keeping text as the primary accessible output. 
+ 
+The system also includes user-facing features that support a complete web application 
+experience. These include guest access, registration, login and logout, conversation 
+saving, conversation restoration, avatar selection, and preferences. Preferences are 
+important because the system includes motion, voice, and visual avatar elements that 
+may not suit every user. Therefore, the user can disable voice, hide the avatar, or 
+enable reduced motion. 
+ 
+A summary of the main functional requirements is shown below. 
+Table 3.1 Functional Requirements 
+ID Requirement Priority Evaluation 
+Method 
+FR1 The user can send a text message. Must Functional test 
+FR2 The system returns an assistant response. Must API and UI test 
+FR3 The response includes structured metadata: reply, 
+emotion, and avatar state. 
+Must API inspection 
+FR4 The avatar enters a thinking state while a response 
+is generated. 
+Must Scenario test 
+FR5 The avatar enters a talking state during speech 
+output. 
+Must Scenario test 
+FR6 The avatar displays emotional states such as 
+happy, sad, confused, and empathetic. 
+Must Scenario test 
+FR7 The system can generate voice output from 
+assistant text. 
+Should TTS test \n\n--- PAGE 25 ---\n25 
+FR8 The user can disable voice output. Should Preference test 
+FR9 The user can select an avatar. Should UI test 
+FR10 Preferences are saved and restored. Should Persistence test 
+FR11 The system supports guest access. Must E2E test 
+FR12 Users can register and log in. Should E2E test 
+FR13 Users can log out and return to guest scope. Should E2E test 
+FR14 Conversations can be saved. Should Persistence test 
+FR15 Conversations can be restored after refresh or login. Should E2E test 
+FR16 Guest conversations can migrate to an account 
+where implemented. 
+Should E2E test 
+FR17 The dashboard provides account/avatar information 
+where available. 
+Could UI inspection 
+FR18 Fallback behaviour is provided for API, TTS, 
+storage, and avatar failures. 
+Must Fallback test 
+ 
+3.4 Non-Functional Requirements 
+The non-functional requirements focus on quality, reliability, and user experience. 
+These are important because the project is not only judged by whether it works, but also 
+by whether it is usable, maintainable, secure, and suitable for realistic interaction. 
+Usability is a key requirement because the system combines chat, avatar output, voice, 
+and account controls. The interface must make it clear when the assistant is idle, 
+thinking, speaking, or unavailable. Accessibility is also important. The avatar and voice 
+are enhancements, but the text chat must remain usable without them. Therefore, the 
+system includes voice toggling, avatar hiding, reduced motion, and fallback visual 
+states. \n\n--- PAGE 26 ---\n26 
+Security and privacy are also important because the application includes authentication 
+and conversation persistence. Sessions should be protected using signed cookies, 
+inputs should be validated, rate limits should reduce misuse, and conversations should 
+remain separated between guest and authenticated states. During testing, logout 
+behaviour was checked to ensure account conversation content did not remain visible 
+after returning to guest scope. 
+Performance is another important quality requirement. The system depends on external 
+AI and TTS services, so latency cannot be fully eliminated. However, the interface 
+should provide immediate feedback, such as a thinking state, so the user understands 
+that the system is processing the message. 
+3.5 MosCoW Prioritisation 
+MoSCoW prioritisation was used to control the project scope. This was necessary 
+because a full multimodal digital human system would be too large for the available time 
+and word count. The “Must Have” requirements focused on the core research artefact: 
+chat, structured response metadata, avatar display, avatar states, basic persistence, 
+and fallback behaviour. Without these, the project would not answer the research 
+question. 
+The “Should Have” requirements improved the completeness of the system. These 
+included authentication, avatar selection, preferences, reduced motion, and a 
+dashboard. These features strengthen the artefact because they make it feel closer to a 
+complete web application. 
+The “Could Have” requirements included richer animation, analytics, additional voice 
+styles, and advanced customisation. These features would improve polish but were not 
+essential to the research aim. The “Won’t Have” requirements defined deliberate 
+exclusions: motion capture, camera-based emotion detection, full emotional intelligence, 
+phoneme-level lip-sync, real-time speech-to-speech conversation, and production-scale 
+moderation. These exclusions are important because they keep the project realistic and 
+academically honest. \n\n--- PAGE 27 ---\n27 
+3.6 Design Rational 
+The main design rationale was to build a lightweight, explainable system rather than a 
+complex digital human. The system does not attempt to infer true user emotion or 
+simulate human consciousness. Instead, it maps structured assistant metadata to 
+controlled avatar states. This makes the system more testable because each state can 
+be evaluated using scenario-based prompts. 
+Using a 3D VRM avatar gives the interface stronger visual presence than a static 
+chatbot, while still being achievable within a web application. Procedural mouth 
+movement and state-based expressions were chosen instead of phoneme-level lip-sync 
+because they reduce complexity while still providing visible speech feedback. Text-to 
+speech was included to support multimodal output, but the text response remains the 
+primary source of information. 
+This design supports the project’s research purpose: to investigate whether a 
+lightweight expressive avatar interface can make LLM interaction feel more engaging, 
+natural, and usable without requiring a full digital-human pipeline. 
+ 
+ Chapter 4: Design and Architecture 
+4.1 Chapter Introduction 
+This chapter explains the design and architecture of the implemented system. The 
+project was designed as a lightweight expressive avatar interface for interaction with a 
+Large Language Model chatbot. The main design challenge was to connect text-based 
+assistant responses to visual avatar behaviour and speech output in a way that was 
+technically realistic, testable, and suitable for a web application. 
+The system does not attempt to create a full digital human or perform advanced 
+emotion recognition. Instead, it uses a controlled state-based design. The assistant 
+response is treated as structured output containing the reply text, an emotion label, and \n\n--- PAGE 28 ---\n28 
+an avatar state. This metadata is then used by the frontend to update the chat interface, 
+avatar animation state, facial expression, speech state, and text-to-speech playback. 
+This design supports the project’s research aim by providing a practical way to make 
+LLM interaction feel more expressive without requiring motion capture, camera-based 
+emotion detection, or phoneme-level lip-sync. 
+Figure 4.1 Overall system architecture diagram 
+ 
+ 
+4.2 User Interface Design 
+The interface was designed around two main areas: the avatar stage and the chat 
+panel. The avatar stage provides visual feedback about the assistant’s current state, 
+while the chat panel remains the main interaction area where the user enters messages 
+and reads responses. This layout was chosen because it keeps the text conversation 
+\n\n--- PAGE 29 ---\n29 
+accessible while allowing the avatar to act as an expressive layer rather than replacing 
+the chat. 
+The user flow begins with guest access. A user can open the system and begin chatting 
+without creating an account. This reduces friction and allows the core interaction to be 
+tested immediately. If the user later registers or logs in, the system can associate the 
+conversation with an account and restore saved history. The interface also includes 
+settings for voice playback, avatar visibility, reduced motion, and compact layout. These 
+controls are important because voice and animation may not suit every user or device. 
+Accessibility was considered by keeping text as the primary communication channel. 
+Voice output and avatar behaviour are enhancements, but the user can still understand 
+and use the system through text alone. The system also allows the avatar to be hidden 
+and reduced motion to be enabled. These decisions make the interface more inclusive 
+and support the project’s non-functional requirements. 
+4.3 Overall System Architecture 
+The system is implemented as a Next.js web application. The frontend is built using 
+React components, Assistant UI for the chat runtime, Three.js/React Three Fiber for 
+avatar rendering, and Zustand-based state where required. The backend is 
+implemented through Next.js API routes. These routes handle chat generation, text-to-
+speech generation, authentication, session handling, conversation persistence, and 
+dashboard/admin data. 
+The main application entry point is app/page.tsx, which renders the assistant interface 
+from app/assistant.tsx. This component acts as the main coordinator for the visible 
+application state, including avatar emotion, body state, speech state, preferences, 
+authentication state, and active view. The chat interface is implemented through 
+components in components/assistant-ui/, while the avatar is rendered through 
+components/ui/avatar-canvas.tsx. 
+The chat API route, app/api/chat/route.ts, receives user messages, validates requests, 
+applies rate limiting, and returns a structured assistant response. The response is 
+normalised using lib/chat-response.ts so that the frontend receives consistent metadata. \n\n--- PAGE 30 ---\n30 
+This structured response is central to the architecture because it allows the system to 
+connect LLM output to avatar behaviour in a predictable way. 
+ 
+4.4 Structured Response Design 
+ A key architectural decision was to use structured LLM response metadata instead of 
+plain text alone. The assistant response contains three main parts: the reply text, the 
+emotion, and the avatar state. The reply is displayed in the chat interface. The emotion 
+is used to update the avatar’s expression. The avatar state is used to control visual 
+behaviour such as idle, thinking, talking, or emotional poses. 
+This approach makes the system easier to test because each scenario can be checked 
+against an expected state. For example, a sad user message should produce a sad or 
+empathetic state, while a celebratory message should produce a happy or celebration 
+state. The system therefore avoids making unsupported claims about true emotional 
+intelligence. It only maps response metadata to controlled interface states. 
+The supported avatar and emotion states are defined in  lib/avatar-state.ts. This file acts 
+as the bridge between abstract emotional labels and concrete avatar behaviour. The 
+design is intentionally lightweight because it focuses on explainable visual feedback 
+rather than complex affective modelling. \n\n--- PAGE 31 ---\n31 
+Figure 4.2 Message-to-avatar sequence diagram 
+ 
+ 
+4.5 Avatar Rendering Architecture 
+The avatar renderer is implemented in  components/ui/avatar-canvas.tsx. It uses 
+Three.js and React Three Fiber to render VRM avatar models in the browser. Avatar 
+model options are defined in  lib/avatar-catalog.ts, and the model assets are stored in 
+the public/models/ directory. 
+The avatar renderer receives state from the main assistant interface, including the 
+current emotion state, body state, speech state, selected model path, and reduced 
+motion setting. These inputs determine how the avatar appears and behaves. For 
+example, when the assistant is generating a response, the body state can change to 
+thinking. When speech output is playing, the speech state changes to talking and the 
+avatar uses procedural mouth movement. 
+The project uses state -based animation rather than motion capture or detailed facial 
+tracking. This was chosen because it is more realistic for a final -year web project and 
+easier to explain in the dissertation. The avatar does not attempt to reproduce exact 
+\n\n--- PAGE 32 ---\n32 
+human emotion. Instead, it provides visible feedback that helps the user understand 
+whether the assistant is idle, thinking, speaking, supportive, confused, or celebratory. 
+The renderer also includes fallback behaviour. If WebGL is unavailable or the avatar 
+model fails to load, the system can show a fallback state while keeping the chat 
+interface usable. This supports reliability and accessibility because the avatar is not 
+required for the basic conversation to continue. 
+4.6 Voice and TTS Architecture 
+Voice output is implemented through the text-to-speech route in app/api/tts/route.ts and 
+the frontend voice controller in components/assistant-ui/thread-voice-controller.tsx. 
+When an assistant reply is produced, the voice controller can send the text to the TTS 
+route, receive audio data, queue playback, and update the avatar speech state. 
+The system supports a fallback approach to TTS. If the primary provider is unavailable, 
+the route can attempt an alternative provider or return a controlled error. This is 
+important because external speech services may fail or be unavailable during testing. 
+The frontend is designed so that text remains visible even when speech is disabled or 
+TTS fails. 
+The avatar’s mouth movement is procedural rather than phoneme-based. This means 
+the mouth movement is synchronised with speech playback at a general level, but it 
+does not use detailed viseme or phoneme timing. This was an intentional trade-off. It 
+keeps the system lightweight and achievable while still giving the user clear visual 
+feedback that the avatar is speaking. \n\n--- PAGE 33 ---\n33 
+Figure 4.3 TTS pipeline diagram 
+ 
+4.7 Authentication and Persistence Design 
+The project includes guest and authenticated user states. Session and authentication 
+logic is implemented through files such 
+as lib/server/session.ts, lib/server/auth.ts, lib/server/user-store.ts, and the API routes 
+under app/api/auth/. Sessions are protected using signed cookies, and authentication 
+supports registration, login, logout, and password reset flow. 
+Conversation persistence is handled through components/assistant-ui/persistent-
+thread.tsx, app/api/thread/route.ts, and lib/server/thread-store.ts. The system can save 
+and restore conversation snapshots for both guest sessions and authenticated 
+accounts. Guest-to-account migration is supported so that a conversation started as a 
+guest can be associated with an account after registration or login. 
+During testing, logout behaviour was refined so that conversation content from an 
+authenticated account does not remain visible after returning to guest scope. This is 
+important for privacy and demonstrates how testing informed the design. 
+\n\n--- PAGE 34 ---\n34 
+Figure 4.3 Authentication and persistence flow 
+ 
+4.8 Fallback and Error-Handling Design 
+Fallback behaviour was included because the system depends on several services and 
+browser capabilities. Possible failure points include the LLM API, TTS provider, WebGL 
+rendering, avatar model loading, storage, invalid input, and rate limiting. The design 
+therefore separates the core chat experience from optional enhancements. 
+If voice is disabled or fails, the text response remains available. If the avatar fails to 
+load, the chat interface remains usable. If invalid input is submitted, the API can reject 
+the request. If too many requests are made, rate limiting can protect the service. These 
+behaviours support the non-functional requirements for reliability, security, and graceful 
+degradation. 
+This design also strengthens the evaluation because fallback behaviour can be tested 
+without participants. The system can be assessed through controlled failure scenarios 
+and evidence screenshots. 
+\n\n--- PAGE 35 ---\n35 
+4.9  Design Justification 
+The design choices were guided by the project scope and research question. A full 
+multimodal digital human would require advanced animation, real-time speech 
+processing, emotion recognition, and complex synchronisation. This would be 
+unrealistic for the available time and would make the system harder to evaluate. 
+Instead, the project uses a lightweight state-based architecture. Structured response 
+metadata provides a clear connection between the LLM and the avatar. Three.js/VRM 
+rendering gives the system visual presence. Text-to-speech adds multimodal output. 
+Preferences and fallback controls ensure that users can still interact with the system if 
+voice, motion, or rendering are unsuitable. 
+This design is academically appropriate because it is limited but explainable. It does not 
+claim to solve emotional intelligence. It investigates whether controlled expressive 
+feedback can make an LLM chatbot interface more engaging, natural, and usable. 
+4.10  Chapter Summary 
+This chapter described the system design and architecture. The project is structured 
+around a Next.js frontend and API routes, with Assistant UI managing the chat 
+experience, structured LLM responses linking text to avatar states, Three.js/VRM 
+rendering the avatar, and TTS providing optional voice output. Authentication, 
+persistence, preferences, and fallback behaviour support a more complete and reliable 
+application. 
+The next chapter explains how these design decisions were implemented in the 
+codebase. 
+ 
+ \n\n--- PAGE 36 ---\n36 
+ Chapter 5: Testing and Evaluation 
+5.1 Testing Strategy 
+This chapter presents the testing and evaluation carried out on the implemented 
+system. The purpose of the evaluation was to determine whether the artefact met its 
+functional and non-functional requirements and whether it was suitable as a lightweight 
+expressive avatar interface for interaction with a Large Language Model chatbot. 
+No external participants were used in this evaluation. Therefore, the project does not 
+claim measured user satisfaction, SUS scores, or proven improvements in engagement 
+or naturalness. Instead, the evaluation used a structured non -participant approach. This 
+included automated testing, requirements -based testing, end -to-end browser testing, 
+heuristic evaluation, cognitive walkthrough, accessibility inspection, fallback testing, and 
+build verification. 
+This approach was appropriate because the project focuses on whether the 
+implemented architecture works reliably and whether avatar states, voice output, 
+persistence, authentication, and fallback behaviour operate as intended. The evaluation 
+therefore provides evidence that the system is technically functional and ready for future 
+participant-based evaluation. 
+The latest verification run showed that linting, type checking, unit/server testing, 
+production build, and end -to-end tests all passed. These results are summarised in 
+Table 5.1. 
+ 
+Table 5.1 Latest Verification Results 
+Test / Check Command Result Purpose 
+Code quality npm run lint Passed. Biome 
+checked 78 files. 
+Confirms code formatting and 
+linting quality. 
+Type safety npm run 
+typecheck 
+Passed. Confirms TypeScript type 
+consistency. \n\n--- PAGE 37 ---\n37 
+Server/library 
+tests 
+npm test Passed. 39 checks 
+reported ok. 
+Confirms server logic, sessions, 
+storage, preferences, and validation. 
+Production 
+build 
+npm run build Passed. Confirms the application builds 
+successfully. 
+End-to-end 
+tests 
+npm run 
+test:e2e 
+Passed. 3 Chromium 
+tests passed. 
+Confirms key browser flows. \n\n--- PAGE 38 ---\n38 
+Figure 5.1 
+ 
+Figure 5.2 shows the terminal evidence from the final verification run. The project passed linting, type 
+checking, server/library tests, production build, and Playwright end-to-end tests. The E2E output confirms 
+that three browser tests passed, covering guest-to-account migration, conversation restore, TTS failure 
+mode, and reduced motion/avatar visibility 
+ 
+5.2 Functional Testing 
+Functional testing was used to check whether the system met the main project 
+requirements. The most important requirement was that the system should operate as 
+more than a basic chatbot. It needed to support user messages, assistant replies, 
+\n\n--- PAGE 39 ---\n39 
+structured response metadata, avatar state changes, voice output, preferences, 
+authentication, and conversation persistence. 
+The main chat flow was tested through the browser interface and by inspecting the 
+implementation of the chat API. The user can enter a message through the chat panel 
+and receive an assistant response. The chat route returns structured metadata 
+containing the assistant reply, emotion, and avatar state. This is important because the 
+avatar behaviour depends on this metadata rather than on uncontrolled plain text. 
+ 
+ 
+Figure 5.3 shows the main interface used for functional testing. The interface contains the avatar stage, chat 
+panel, status indicators, settings, dashboard access, and sign-in controls. 
+ 
+Figure 5.3 shows the main interface used for functional testing. The interface contains 
+the avatar stage, chat panel, status indicators, settings, dashboard access, and sign-in 
+controls. 
+ 
+\n\n--- PAGE 40 ---\n40 
+Figure 5.4 shows a functional chat interaction. This demonstrates that the user message and assistant 
+response are displayed in the interface. 
+ 
+Figure 5.3 shows a functional chat interaction. This demonstrates that the user 
+message and assistant response are displayed in the interface. 
+The server/library test suite also provided evidence for important backend behaviour. 
+The latest npm test run passed 39 checks. These tests covered rate limiting, origin 
+validation, signed sessions, invalid cookie recovery, credential validation, password 
+reset logic, preference parsing, production configuration validation, thread storage,  
+Functional testing showed that the required features were implemented and that the 
+application supported the main user journey from guest use to authenticated use. 
+Table 5.2 Server and Library Test Coverage 
+Area Tested Evidence from Automated Tests Related Requirement 
+Rate limiting Request limits are enforced. Security and reliability 
+\n\n--- PAGE 41 ---\n41 
+Origin validation Allowed and rejected origins are tested. Request validation 
+Session handling Guest and signed sessions are tested. Guest access and 
+authentication 
+Authentication Credential validation and password checks 
+are tested. 
+Login/register 
+Password reset Reset code and password update logic are 
+tested. 
+Account recovery 
+Preferences Preference parsing and default fallback are 
+tested. 
+User preferences 
+Production 
+configuration 
+Missing production secrets/API key checks 
+are tested. 
+Deployment readiness 
+Thread storage Save, load, delete, and migration are tested. Conversation persistence 
+User store User creation, duplicate rejection, and 
+authentication are tested. 
+Account management 
+ \n\n--- PAGE 42 ---\n42 
+Figure 5.5 Server/library test output showing 39 checks passed. 
+ 
+End-to-end testing was carried out using Playwright. These tests were important 
+because they evaluated complete user flows in the browser rather than isolated 
+functions. The E2E tests confirmed that a guest conversation can migrate into an 
+account, that a signed-in user can restore saved history in a new browser context, that a 
+saved conversation can be cleared, and that reduced motion and avatar visibility 
+settings work correctly. 
+\n\n--- PAGE 43 ---\n43 
+The E2E tests were executed in a controlled test environment using mocked chat output 
+and a deliberate TTS failure mode. This allowed the system to be tested without relying 
+on live external services. 
+ 
+Table 5.3 End to End Test Evidence 
+Test Area Evidence Result 
+Guest-to-account migration Guest chat was registered into an account. Passed 
+Login and restore Saved history restored in a new browser context. Passed 
+Clear conversation 
+Saved conversation was cleared and did not return 
+after refresh. 
+Passed 
+Logout guest boundary 
+Account conversation did not remain visible after 
+logout. 
+Passed 
+TTS failure mode 
+Persistence flow remained usable while TTS was 
+forced to fail. 
+Passed 
+Reduced motion and avatar 
+visibility 
+Avatar remained usable and could be hidden/shown. Passed 
+ 
+Figure 5.6 Playwright E2E output showing 3 Chromium tests passed 
+ 
+During testing, a real issue was identified. After logout, the previous account 
+conversation could remain visible when the interface returned to guest scope. This was 
+a privacy and session -boundary problem because account conversation content should 
+not remain visible after sign -out. The persistence logic was updated so that when the 
+\n\n--- PAGE 44 ---\n44 
+system moves from an authenticated user owner to a guest owner, the guest thread is 
+cleared. After this fix, the E2E test passed. This demonstrates that testing was not only 
+used to confirm expected behaviour, but also to improve the system. 
+ 
+5.3 Usability Evaluation 
+Because no real users were available, usability was evaluated using heuristic evaluation 
+and cognitive walkthrough. These methods do not replace participant testing, but they 
+are useful for identifying likely usability issues and checking whether the interface 
+supports common user tasks. 
+The heuristic evaluation considered visibility of system status, consistency, user control, 
+error prevention, accessibility, and recovery from errors. The system provides visible 
+status through the avatar stage, voice state, chat state, and persistence indicators. For 
+example, the avatar can represent idle, thinking, talking, and fallback states. The chat 
+toolbar also indicates whether the conversation is saved for the current session or 
+account. 
+User control is supported through the preferences dialog. The user can enable or 
+disable voice playback, hide or show the avatar, enable reduced motion, and use a 
+compact layout. These controls are important because the avatar and voice are 
+enhancements rather than requirements for basic chat use. The text response remains 
+available even when voice is disabled or TTS fails. 
+Figure 5.7 shows the preferences dialog. This is used as evidence that the system 
+includes accessibility-related controls such as reduced motion, voice control, and avatar 
+visibility. \n\n--- PAGE 45 ---\n45 
+Figure 5.7 Preferences dialog showing voice, avatar visibility, reduced motion, and layout options. 
+ 
+The cognitive walkthrough considered common tasks such as starting as a guest, 
+sending a first message, understanding the avatar thinking state, hearing a voice 
+response, disabling voice, changing avatar, registering, logging in, restoring a 
+conversation, and using the mobile layout. The walkthrough indicated that the core flow 
+is understandable because the chat input remains the main focus and the avatar 
+provides supporting feedback. 
+However, some usability limitations remain. Users may not fully understand the 
+difference between session-based guest history and account-based saved history. 
+Some avatar state changes may also be too brief to notice without careful observation. 
+These limitations should be addressed in future work through clearer onboarding, help 
+text, or participant-based testing. 
+ 
+\n\n--- PAGE 46 ---\n46 
+5.4 Accessibility and Responsive Evaluation 
+Accessibility was evaluated by inspecting the interface and available user controls. The 
+system keeps text as the primary output, which is important because users are not 
+forced to rely on voice or avatar animation. Voice output can be disabled, the avatar can 
+be hidden, and reduced motion can be enabled. These options help support users who 
+may be sensitive to sound, motion, or visual complexity. 
+The authentication interface uses labelled inputs for name, email, and password. The 
+preferences dialog uses labelled checkbox controls. The logo mark was also improved 
+during testing by giving it an explicit image role and accessible label. Further 
+accessibility testing is still needed, especially screen-reader testing, full keyboard 
+navigation, and colour contrast inspection. 
+Figure 5.8 shows the authentication interface used for registration and login. 
+ 
+ 
+\n\n--- PAGE 47 ---\n47 
+Figure 5.9 shows the dashboard, which supports account/avatar-related controls and personalisation. 
+ 
+The system was also inspected on a mobile viewport. The layout adapts to a smaller 
+screen so that the assistant remains usable without major overlap. This supports the 
+non-functional requirement for responsiveness. 
+Figure 5.10 mobile responsive layout 
+ 
+\n\n--- PAGE 48 ---\n48 
+5.5 Chapter Summary 
+This chapter evaluated the implemented system using automated testing, functional 
+testing, end-to-end testing, heuristic evaluation, cognitive walkthrough, accessibility 
+inspection, fallback evaluation, and build verification. The latest verification results 
+showed that linting, type checking, server/library tests, production build, and Playwright 
+E2E tests all passed. 
+The testing process also identified and resolved a real privacy/session-boundary issue 
+after logout. This strengthened the reliability of the final artefact and showed that 
+evaluation directly informed implementation improvement. 
+Overall, the system meets the core requirements of a lightweight expressive avatar 
+interface for LLM interaction. However, the evaluation does not prove actual user 
+engagement or naturalness because no participants were used. Future work should 
+include a participant study comparing the avatar interface with a text-only chatbot 
+baseline. 
+ 
+  \n\n--- PAGE 49 ---\n49 
+ Chapter 6: Discussion 
+6.1 Interpretation of Results 
+The evaluation results show that the project successfully implemented the core features 
+required for a lightweight expressive avatar interface for LLM interaction. The system 
+passed linting, type checking, server/library tests, production build, and Playwright end-
+to-end tests. This provides evidence that the artefact was technically stable at the point 
+of evaluation and that the main user flows worked as intended. 
+The functional testing showed that the system can support text-based chat, structured 
+assistant responses, avatar state changes, voice-related behaviour, authentication, 
+preferences, and conversation persistence. The end-to-end tests were particularly 
+important because they tested complete browser flows rather than isolated functions. 
+These tests confirmed guest-to-account conversation migration, conversation 
+restoration after login, clearing saved history, logout returning to guest scope, TTS 
+failure mode, reduced motion, and avatar visibility. 
+These results support the technical objective of the project: to build a web-based 
+architecture that connects LLM-generated responses to avatar behaviour using 
+structured metadata. The results do not prove that users found the system more 
+engaging or natural, because no participant study was conducted. However, they show 
+that the system is functional, testable, and suitable for future user evaluation. 
+One important outcome of testing was the identification of a logout privacy issue. During 
+end-to-end testing, it was found that conversation content could remain visible after 
+returning from an authenticated account to guest scope. This was corrected so that a 
+transition from authenticated user storage to guest storage clears the guest thread. This 
+strengthens the privacy and session-boundary behaviour of the final system and 
+demonstrates that testing directly improved the artefact. 
+Overall, the results suggest that a state-based avatar approach is a realistic way to add 
+expressive feedback to an LLM chatbot without building a full digital-human system. The \n\n--- PAGE 50 ---\n50 
+avatar states provide visible feedback such as idle, thinking, talking, and emotional 
+responses, while the chat interface remains the primary communication channel. 
+6.2 Strengths of the System 
+A major strength of the system is its focused architecture. The project does not attempt 
+to solve full emotional intelligence, motion capture, or real -time speech -to-speech 
+conversation. Instead, it uses a controlled and explainable mapping between structured 
+LLM metadata and avatar states. This makes the system achievable, testable, and 
+academically defensible within the scope of a final-year project. 
+Another strength is the integration of multiple components into a coherent web 
+application. The system includes a chat interface, structured response handling, 3D 
+avatar rendering, text -to-speech support, preferences, authentication, guest access, 
+conversation persistence, and dashboard functionality. This shows that the artefact is 
+not only a visual prototype but a working application with supporting infrastructure. 
+The use of structured metadata is also a key strength. Returning reply text, emotion, 
+and avatar state allows the system to separate language generation from interface 
+behaviour. This improves testability because the expected avatar state can be checked 
+against scenario-based prompts. It also makes the design easier to explain because the 
+avatar does not respond randomly; it follows a defined mapping. 
+The system also demonstrates strong fallback thinking. Text remains available even if 
+voice fails or is disabled. The avatar can be hidden, reduced motion can be enabled, 
+and conversation storage has fallback behaviour. These features improve accessibility 
+and reliability because the user is not dependent on one specific mode of interaction. 
+The automated test evidence is another strength. Passing linting, type checking, 
+server/library tests, build verification, and E2E tests provides stronger evidence than 
+manual screenshots alone. The server tests cover important backend behaviours such 
+as rate limiting, origin validation, session handling, authentication, preference parsing, 
+and thread storage. This supports the claim that the system is technically well 
+engineered. \n\n--- PAGE 51 ---\n51 
+6.3 Limitations 
+The main limitation of the project is that no real participant study was conducted. As a 
+result, the project cannot claim that the avatar interface actually improved user 
+engagement, naturalness, or usability compared with a text-only chatbot. The evaluation 
+can only show that the system works, that likely usability issues were considered, and 
+that the artefact is ready for future participant testing. 
+A second limitation is that the emotion and avatar state mapping is approximate. The 
+system uses structured response metadata and controlled state mapping, but it does 
+not truly understand user emotion. For example, a user message may be classified as 
+sad, confused, happy, or empathetic, but this is still a simplified representation. The 
+project therefore should not be presented as an emotionally intelligent system. It is more 
+accurate to describe it as an expressive interface that visually represents conversational 
+states. 
+Another limitation is the procedural approach to mouth movement. The avatar can show 
+talking behaviour during voice playback, but it does not use phoneme-level or viseme-
+level lip-sync. This means the mouth movement provides a general speaking cue rather 
+than accurate speech synchronisation. This trade-off was acceptable for a lightweight 
+prototype, but it limits realism. 
+The system also depends on browser capabilities and external services. WebGL is 
+required for the 3D avatar, and external APIs may be required for LLM and TTS 
+functionality. If these services are slow or unavailable, the experience may be affected. 
+The system includes fallback behaviour, but fallback modes reduce the expressiveness 
+of the interface. 
+Performance evaluation is another limitation. Although the project passed the 
+production build and automated tests, detailed latency measurements still need to be 
+inserted for page load time, avatar load time, time to first response, TTS delay, and 
+avatar talking state. Without these values, the performance discussion remains limited. 
+Finally, the evaluation methods were inspection-based rather than participant-based. 
+Heuristic evaluation and cognitive walkthrough are useful, but they cannot reveal all real \n\n--- PAGE 52 ---\n52 
+user problems. A future study with participants would be needed to evaluate perceived 
+engagement, naturalness, trust, ease of use, and preference compared with a normal 
+text chatbot. 
+6.4 Ethical, Privacy and Accessibility Considerations 
+The project raises ethical considerations because it uses an LLM-powered assistant 
+with an expressive avatar. A visually responsive avatar can make the system feel more 
+personal or socially present. This may improve engagement, but it also creates a risk 
+that users overestimate the assistant’s understanding or emotional capability. For this 
+reason, the project should be described as an expressive interface rather than an 
+emotionally intelligent agent. 
+The system should not be presented as a replacement for professional advice or 
+emotional support. Although the avatar can display empathetic or supportive states, 
+these are interface states generated from structured metadata. They do not mean that 
+the system genuinely understands the user’s feelings. This distinction is important for 
+responsible design. 
+Privacy is also important because the system handles user messages and conversation 
+persistence. Guest sessions and authenticated sessions are separated, and testing 
+identified a logout privacy issue that was fixed before final evaluation. This improvement 
+ensures that account conversation content does not remain visible after returning to 
+guest scope. Authentication, signed sessions, validation, and rate limiting also support 
+safer operation. 
+However, privacy limitations remain. If external LLM or TTS providers are used, user 
+messages or assistant text may be sent to third-party services. This should be made 
+clear in any production deployment. The system would also need a clear privacy notice, 
+data retention policy, and stronger production monitoring before being used publicly. 
+Accessibility was considered through several design decisions. Text remains the 
+primary output, so users are not forced to rely on voice or avatar animation. Voice can 
+be disabled, the avatar can be hidden, and reduced motion can be enabled. These \n\n--- PAGE 53 ---\n53 
+features support users who may be sensitive to sound, motion, or visual complexity. 
+The mobile layout also helps the interface remain usable across different screen sizes. 
+Despite this, accessibility testing is not complete. The project still needs full keyboard 
+navigation testing, screen-reader testing, and formal colour contrast checking. These 
+would be important before deployment or participant evaluation. 
+6.5  Chapter Summary 
+This chapter discussed the meaning of the evaluation results, the strengths of the 
+system, and the main limitations. The project successfully implemented a lightweight 
+expressive avatar interface that connects structured LLM response metadata to avatar 
+behaviour, speech state, preferences, persistence, and fallback handling. The 
+automated testing and build evidence show that the system is technically stable and 
+that key user flows work correctly. 
+However, the project cannot claim proven improvements in engagement, naturalness, 
+or usability because no real participants were used. The main contribution is therefore a 
+working, testable architecture and prototype that can support future participant-based 
+evaluation. Future work should focus on user studies, improved emotion mapping, more 
+accurate lip-sync, stronger accessibility testing, and production-ready privacy controls. 
+ 
+ 
+ Chapter 7: Conclusion and Future Work 
+7.1 Conclusion 
+This project designed, implemented, and evaluated a lightweight expressive avatar 
+interface for interaction with a Large Language Model chatbot. The aim was not to build 
+a full digital human or an emotionally intelligent agent, but to investigate a practical way 
+of making LLM chat interaction more visually expressive through a 3D avatar, structured 
+response metadata, and state-based behaviour. \n\n--- PAGE 54 ---\n54 
+The project was guided by the research question: 
+“To what extent can a lightweight expressive avatar interface improve the perceived 
+engagement, naturalness, and usability of interaction with an LLM-based chatbot?” 
+The final artefact demonstrates that an LLM chatbot can be extended beyond a text-
+only interface by connecting assistant responses to avatar states such as idle, thinking, 
+talking, happy, sad, confused, empathetic, and celebratory. This was achieved through 
+a web-based architecture that links structured assistant output to frontend state, avatar 
+rendering, text-to-speech playback, preferences, authentication, and persistence. 
+The main technical contribution of the project is the controlled use of structured LLM 
+response metadata. Instead of treating the assistant response as plain text only, the 
+system returns a reply, an emotion label, and an avatar state. This allows the interface 
+to map assistant output to visual and speech behaviour in a way that is explainable and 
+testable. This approach is more realistic for a final-year project than attempting motion 
+capture, camera-based emotion detection, real-time speech-to-speech conversation, or 
+full emotional intelligence. 
+The project also produced a working web application with several supporting features. 
+These include guest access, account registration and login, conversation saving and 
+restoration, guest-to-account migration, avatar selection, voice playback, voice 
+disabling, reduced motion, avatar hiding, dashboard functionality, and fallback handling. 
+The system was tested using linting, type checking, server/library tests, production build 
+verification, and Playwright end-to-end tests. The final verification showed that these 
+checks passed. 
+The evaluation was deliberately honest. Since no real participants were used, the 
+project does not claim proven improvements in user engagement, naturalness, or 
+usability. Instead, the evaluation used requirements-based testing, automated testing, 
+heuristic evaluation, cognitive walkthrough, accessibility inspection, fallback testing, and 
+performance planning. This showed that the system met its main technical objectives 
+and was suitable for future participant-based evaluation. \n\n--- PAGE 55 ---\n55 
+A useful outcome of the testing process was the identification and correction of a logout 
+privacy issue. End-to-end testing showed that conversation content could remain visible 
+after returning from an authenticated account to guest scope. This was fixed by clearing 
+the guest thread when moving from authenticated user storage to guest storage. This 
+demonstrates that testing directly improved the reliability and privacy behaviour of the 
+artefact. 
+Overall, the project achieved its aim by producing a functional and testable lightweight 
+expressive avatar chatbot interface. The final system does not prove that avatars 
+improve LLM interaction for users, but it provides a strong foundation for investigating 
+that question in future work. 
+ 
+7.2 Future Work 
+The most important future improvement would be to conduct a participant-based 
+evaluation. A future study should compare the avatar interface with a text-only chatbot 
+baseline. Participants could complete the same tasks using both interfaces and then 
+rate engagement, naturalness, usability, trust, and preference. This would allow the 
+research question to be answered with real user evidence rather than inspection-based 
+evaluation only. 
+A second area for future work is improved emotion detection and state selection. The 
+current system uses lightweight structured metadata and controlled avatar state 
+mapping. This is explainable and testable, but it remains approximate. Future versions 
+could use more robust emotion classification, confidence scores, or multi-label 
+emotional states. The system could also allow uncertainty, so the avatar avoids over-
+expressing emotion when the input is ambiguous. 
+Avatar customisation could also be expanded. The current project includes avatar 
+selection, but future work could support more detailed personalisation such as clothing, 
+colours, expression intensity, animation style, and voice/avatar matching. This may 
+improve user ownership and allow the system to support different contexts, such as 
+education, wellbeing, or general productivity. \n\n--- PAGE 56 ---\n56 
+The voice system could be improved with more accurate speech synchronisation. The 
+current implementation uses procedural mouth movement during speech playback 
+rather than phoneme-level or viseme-level lip-sync. Future work could use speech 
+marks, phoneme timing, or viseme generation to make the avatar’s mouth movement 
+more realistic. This would improve naturalness, although it would also increase 
+complexity. 
+Performance and latency could also be improved. LLM and TTS generation depend on 
+external services, which can introduce delay. Future work could explore streaming TTS, 
+caching repeated responses, using faster providers, preloading avatar assets, or 
+measuring and optimising each stage of the response pipeline. More detailed runtime 
+measurement should be added before a larger evaluation. 
+Accessibility work should also continue. The current system includes text-first 
+interaction, voice disabling, avatar hiding, reduced motion, and responsive layout. 
+However, future work should include full keyboard testing, screen-reader testing, formal 
+colour contrast testing, and accessibility review with users who have different needs. 
+This would make the system more inclusive and better prepared for deployment. 
+Privacy and safety should be strengthened before public release. A deployed version 
+should include a clear privacy notice, data retention policy, stronger moderation, secure 
+production storage, monitoring, and user controls for deleting stored conversations. The 
+system should also make clear that the avatar’s empathetic behaviour is generated 
+interface feedback, not genuine emotional understanding. 
+Finally, the project could be deployed and evaluated over a longer period. A longer user 
+study would make it possible to investigate whether avatar expressiveness remains 
+useful after novelty wears off. This would be especially important because users may 
+initially find a 3D avatar engaging, but long-term usefulness depends on reliability, 
+clarity, responsiveness, and trust. 
+In summary, future work should focus on real user evaluation, improved emotion 
+handling, richer avatar personalisation, stronger speech synchronisation, better 
+performance measurement, accessibility testing, and production-ready privacy controls. 
+These improvements would build on the current project while keeping the original \n\n--- PAGE 57 ---\n57 
+research direction: a practical, lightweight, and testable expressive avatar interface for 
+LLM interaction. 
+  \n\n--- PAGE 58 ---\n58 
+ References 
+Algherairy, A. and Ahmed, M. (2023) ‘A review of dialogue systems: current trends and 
+future directions. 
+Cherakara, N. et al. (2023) ‘FurChat: An Embodied Conversational Agent using LLMs, 
+Combining Open and Closed-Domain Dialogue with Facial Expressions’, Proceedings 
+of the 24th Meeting of the Special Interest Group on Discourse and Dialogue, pp. 588–
+592. 
+Fei, H. et al. (2024) ‘EmpathyEar: An Open-source Avatar Multimodal Empathetic 
+Chatbot’, Proceedings of the 62nd Annual Meeting of the Association for Computational 
+Linguistics, pp. 61–71. 
+Fink, M.C., Robinson, S.A. and Ertl, B. (2024) ‘AI-based avatars are changing the way 
+we learn and teach: benefits and challenges’, Frontiers in Education, 9, article 1416307. 
+Jung, M. et al. (2022) ‘An Emotion-based Korean Multimodal Empathetic Dialogue 
+System’, Proceedings of the 2nd Workshop on When Creative AI Meets Conversational 
+AI, pp. 16–22. 
+Raamkumar, A.S. and Yang, Y. (2023) ‘Empathetic Conversational Systems: A Review 
+of Current Advances, Gaps, and Opportunities’, IEEE Transactions on Affective 
+Computing, 14(4), pp. 2722–2739. 
+Rodriguez, R.V. and Hemachandran, K. (2023) ‘The Future of Education: Exploring AI 
+Avatars in Higher Learning’, Qeios. 
+Saffaryazdi, N. et al. (2025) ‘Empathetic Conversational Agents: Utilizing Neural and 
+Physiological Signals for Enhanced Empathetic Interactions’, International Journal of 
+Human-Computer Interaction. 
+Sharp, J. and Bernardet, U. (2025) ‘Evaluating Perceived Realism of Micro-Movement 
+Strategies in Artificial Social Agents’, ACM International Conference on Intelligent 
+Virtual Agents. \n\n--- PAGE 59 ---\n59 
+Ukenova, A. et al. (2025) ‘Assessment and Improvement of Avatar-Based Learning 
+System: From Linguistic Structure Alignment to Sentiment-Driven 
+Expressions’, Sensors, 25(6), article 1921. 
+Zhang, Y. et al. (2024) ‘STICKERCONV: Generating Multimodal Empathetic Responses 
+from Scratch’, Proceedings of the 62nd Annual Meeting of the Association for 
+Computational Linguistics, pp. 7707–7733. 
+Zhang, H. et al. (2025) ‘Towards Multimodal Empathetic Response Generation: A Rich 
+Text-Speech-Vision Avatar-based Benchmark’. 
+ 
+Appendices 
+Appendix: Test Plans 
+Table B.1 summarizes  the main functional, non-functional, and end-to-end tests. 
+Passed tests are supported by screenshots, automated test output, or code inspection. 
+Partial passes indicate limited evidence, while untested items are included honestly as 
+remaining evaluation gaps. 
+ID Feature Result Status Evidence 
+T01 Send message User message appeared in chat. Pass Fig. 5.3 
+T02 Empty message rejection No direct evidence collected. Not 
+Tested N/A 
+T03 Long message rejection No direct evidence collected. Not 
+Tested N/A 
+T04 Structured response Assistant response displayed; structured metadata 
+implemented. Pass Fig. 5.3 / 
+code 
+T05 Thinking state No screenshot evidence collected. Not 
+Tested N/A 
+T06 Talking state No video/screenshot evidence collected. Not 
+Tested N/A 
+T07 Happy/celebration state No scenario screenshot collected. Not 
+Tested N/A \n\n--- PAGE 60 ---\n60 
+ID Feature Result Status Evidence 
+T08 Sad/empathy state No scenario screenshot collected. Not 
+Tested N/A 
+T09 Confused state No scenario screenshot collected. Not 
+Tested N/A 
+T10 Frustrated state No scenario screenshot collected. Not 
+Tested N/A 
+T11 TTS playback No direct audio evidence collected. Not 
+Tested N/A 
+T12 Voice disabled Voice control available; text remains available. Partial 
+Pass Fig. 5.6 
+T13 TTS failure fallback E2E passed with controlled TTS failure mode. Pass Fig. 5.5 
+T14 Avatar selection Dashboard/avatar controls available. Partial 
+Pass Fig. 5.8 
+T15 Avatar/WebGL fallback No fallback screenshot collected. Not 
+Tested N/A 
+T16 Guest chat Guest interaction worked without login. Pass Fig. 5.2 / 5.3 
+T17 Register/login/logout E2E tests passed for account flows. Pass Fig. 5.5 
+T18 Conversation save/restore E2E confirmed save, restore, clear, and migration. Pass Fig. 5.5 
+T19 Preferences/reduced 
+motion E2E confirmed reduced motion and avatar visibility. Pass Fig. 5.5 / 5.6 
+T20 Rate limiting Server test confirmed rate limit behaviour. Pass Fig. 5.4 
+T21 Origin validation Server tests confirmed valid/invalid origin handling. Pass Fig. 5.4 
+T22 Dashboard Dashboard displayed successfully. Pass Fig. 5.8 
+T23 Admin protection Code inspection confirms admin check; no direct API 
+output collected. 
+Partial 
+Pass Code 
+T24 Mobile layout Mobile responsive layout captured and usable. Pass Fig. 5.9 
+T25 Keyboard accessibility Full keyboard walkthrough not collected. Not 
+Tested N/A 
+appendix test plan 1 

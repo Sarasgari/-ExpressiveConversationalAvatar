@@ -1,0 +1,13 @@
+# Local verification and generated artifacts
+artifacts/
+presentation-avatar-demo/
+report-screenshots/
+playwright-report/
+playwright-state/
+test-results/
+dist-tests/
+
+# Local-only runtime files
+.codex-dev-playful-voice.*
+.env*
+!.env.example

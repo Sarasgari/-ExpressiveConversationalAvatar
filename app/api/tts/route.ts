@@ -29,6 +29,25 @@ const DEFAULT_TTS_SPEED = 1.08;
 const ELEVENLABS_TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech";
 const DEFAULT_ELEVENLABS_MODEL_ID = "eleven_flash_v2_5";
 const DEFAULT_ELEVENLABS_OUTPUT_FORMAT = "mp3_44100_128";
+const DEFAULT_ELEVENLABS_STABILITY = 0.3;
+const DEFAULT_ELEVENLABS_SIMILARITY_BOOST = 0.82;
+const DEFAULT_ELEVENLABS_STYLE = 0.85;
+
+const getBoundedNumberFromEnv = (
+	name: string,
+	defaultValue: number,
+	min = 0,
+	max = 1,
+) => {
+	const rawValue = process.env[name]?.trim();
+	const parsedValue = rawValue ? Number(rawValue) : Number.NaN;
+
+	if (!Number.isFinite(parsedValue)) {
+		return defaultValue;
+	}
+
+	return Math.min(max, Math.max(min, parsedValue));
+};
 
 const getElevenLabsConfig = () => {
 	const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
@@ -68,9 +87,18 @@ const createElevenLabsSpeech = async (text: string) => {
 				text,
 				model_id: config.modelId,
 				voice_settings: {
-					stability: 0.42,
-					similarity_boost: 0.78,
-					style: 0.55,
+					stability: getBoundedNumberFromEnv(
+						"ELEVENLABS_STABILITY",
+						DEFAULT_ELEVENLABS_STABILITY,
+					),
+					similarity_boost: getBoundedNumberFromEnv(
+						"ELEVENLABS_SIMILARITY_BOOST",
+						DEFAULT_ELEVENLABS_SIMILARITY_BOOST,
+					),
+					style: getBoundedNumberFromEnv(
+						"ELEVENLABS_STYLE",
+						DEFAULT_ELEVENLABS_STYLE,
+					),
 					use_speaker_boost: true,
 				},
 			}),
